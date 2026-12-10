@@ -24,7 +24,9 @@
 - The three "add" functions return `{ ok: true }` or `{ ok: false, error: "clear message" }`
 
 ## My rules (add 3 to 5 of your own)
-Write rules about HOW AI should work, not new features.
--
--
--
+- Use only made-up names and phone numbers in code, tests and examples. This project is public.
+- When a test fails, first explain whether the problem is in the spec or in the code. Then fix it.
+- After each task, say which rules (R1 to R7) it covers and how I can check it by hand.
+- Only change the files that the current task needs. Tell me before touching any other file.
+- Show me every command before you run it. Never delete files or saved data without asking.
+- If the spec and the code disagree, tell me. Don't silently choose one.
