@@ -38,8 +38,33 @@
     return t.date + ' — ' + typeLabel + ' — Rs ' + t.amount;
   }
 
+  function digitsOnly(value, maxLength) {
+    var digits = String(value).replace(/[^0-9]/g, '');
+    return digits.slice(0, maxLength);
+  }
+
+  function wirePhoneInput(id) {
+    var input = document.getElementById(id);
+    input.addEventListener('input', function () {
+      var clean = digitsOnly(input.value, 11);
+      if (input.value !== clean) input.value = clean;
+    });
+  }
+
+  function fillPhoneSuggestions(customers) {
+    var list = document.getElementById('phoneList');
+    if (!list) return;
+    list.innerHTML = '';
+    for (var i = 0; i < customers.length; i++) {
+      var option = document.createElement('option');
+      option.value = customers[i].phone;
+      list.appendChild(option);
+    }
+  }
+
   function render() {
     var data = khata.getData();
+    fillPhoneSuggestions(data.customers || []);
     var container = document.getElementById('cards');
     container.innerHTML = '';
 
@@ -122,6 +147,9 @@
   }
 
   // Init
+  wirePhoneInput('cPhone');
+  wirePhoneInput('uPhone');
+  wirePhoneInput('pPhone');
   var saved = loadFromStorage();
   khata = createKhata(saved || undefined);
   render();
@@ -131,7 +159,7 @@
     e.preventDefault();
     clearMessage();
     var name = document.getElementById('cName').value;
-    var phone = document.getElementById('cPhone').value;
+    var phone = digitsOnly(document.getElementById('cPhone').value, 11);
     var limit = Number(document.getElementById('cLimit').value);
     var res = khata.addCustomer({ name: name, phone: phone, limit: limit });
     if (!res.ok) {
@@ -148,7 +176,7 @@
   document.getElementById('addUdhaarForm').addEventListener('submit', function (e) {
     e.preventDefault();
     clearMessage();
-    var phone = document.getElementById('uPhone').value;
+    var phone = digitsOnly(document.getElementById('uPhone').value, 11);
     var amount = Number(document.getElementById('uAmount').value);
     var date = document.getElementById('uDate').value;
     var res = khata.addUdhaar(phone, amount, date);
@@ -166,7 +194,7 @@
   document.getElementById('addPaymentForm').addEventListener('submit', function (e) {
     e.preventDefault();
     clearMessage();
-    var phone = document.getElementById('pPhone').value;
+    var phone = digitsOnly(document.getElementById('pPhone').value, 11);
     var amount = Number(document.getElementById('pAmount').value);
     var date = document.getElementById('pDate').value;
     var res = khata.addPayment(phone, amount, date);

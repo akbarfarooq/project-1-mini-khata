@@ -8,6 +8,10 @@ function createKhata(savedData) {
     return typeof n === 'number' && Number.isInteger(n) && n > 0;
   }
 
+  function isValidPhone(phone) {
+    return typeof phone === 'string' && /^[0-9]{11}$/.test(phone);
+  }
+
   function isValidDate(dateStr) {
     if (typeof dateStr !== 'string') return false;
     var m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -43,8 +47,11 @@ function createKhata(savedData) {
     for (var ci = 0; ci < savedData.customers.length; ci++) {
       var sc = savedData.customers[ci];
       if (!sc || typeof sc.name !== 'string' || typeof sc.phone !== 'string') continue;
+      // Old saved phones may contain dashes/spaces. Clean them, then require 11 digits.
+      var savedPhone = sc.phone.replace(/[^0-9]/g, '');
+      if (!isValidPhone(savedPhone)) continue;
       if (!isWholeRupeesAboveZero(sc.limit)) continue;
-      var cust = { name: sc.name, phone: sc.phone, limit: sc.limit, transactions: [] };
+      var cust = { name: sc.name, phone: savedPhone, limit: sc.limit, transactions: [] };
       if (Array.isArray(sc.transactions)) {
         for (var ti = 0; ti < sc.transactions.length; ti++) {
           var t = sc.transactions[ti];
@@ -67,8 +74,11 @@ function createKhata(savedData) {
       if (typeof name !== 'string' || name.trim() === '') {
         return { ok: false, error: 'Name is required.' };
       }
-      if (typeof phone !== 'string' || phone.trim() === '') {
+      if (typeof phone !== 'string' || phone === '') {
         return { ok: false, error: 'Phone is required.' };
+      }
+      if (!isValidPhone(phone)) {
+        return { ok: false, error: 'Phone must be exactly 11 digits (numbers only).' };
       }
       if (!isWholeRupeesAboveZero(limit)) {
         return { ok: false, error: 'Limit must be a whole number greater than 0.' };
@@ -76,20 +86,20 @@ function createKhata(savedData) {
       if (findCustomer(phone)) {
         return { ok: false, error: 'This customer cannot be added with those details.' };
       }
-      state.customers.push({ name: name.trim(), phone: phone.trim(), limit: limit, transactions: [] });
+      state.customers.push({ name: name.trim(), phone: phone, limit: limit, transactions: [] });
       return { ok: true };
     },
 
     addUdhaar: function(phone, amount, date) {
+      var cust = findCustomer(phone);
+      if (!cust) {
+        return { ok: false, error: 'Customer not found.' };
+      }
       if (!isWholeRupeesAboveZero(amount)) {
         return { ok: false, error: 'Amount must be a whole number greater than 0.' };
       }
       if (!isValidDate(date)) {
         return { ok: false, error: 'Date must be in YYYY-MM-DD format.' };
-      }
-      var cust = findCustomer(phone);
-      if (!cust) {
-        return { ok: false, error: 'Customer not found.' };
       }
       var bal = calcBalance(cust);
       if (bal + amount > cust.limit) {
@@ -100,15 +110,15 @@ function createKhata(savedData) {
     },
 
     addPayment: function(phone, amount, date) {
+      var cust = findCustomer(phone);
+      if (!cust) {
+        return { ok: false, error: 'Customer not found.' };
+      }
       if (!isWholeRupeesAboveZero(amount)) {
         return { ok: false, error: 'Amount must be a whole number greater than 0.' };
       }
       if (!isValidDate(date)) {
         return { ok: false, error: 'Date must be in YYYY-MM-DD format.' };
-      }
-      var cust = findCustomer(phone);
-      if (!cust) {
-        return { ok: false, error: 'Customer not found.' };
       }
       var bal = calcBalance(cust);
       if (amount > bal) {
@@ -123,12 +133,17 @@ function createKhata(savedData) {
       if (!cust) {
         return { ok: false, error: 'Customer not found.' };
       }
-      if (updates && typeof updates.name === 'string') {
-        if (updates.name.trim() === '') {
+
+      var newName = cust.name;
+      var newLimit = cust.limit;
+
+      if (updates && updates.name !== undefined) {
+        if (typeof updates.name !== 'string' || updates.name.trim() === '') {
           return { ok: false, error: 'Name is required.' };
         }
-        cust.name = updates.name.trim();
+        newName = updates.name.trim();
       }
+
       if (updates && updates.limit !== undefined) {
         if (!isWholeRupeesAboveZero(updates.limit)) {
           return { ok: false, error: 'Limit must be a whole number greater than 0.' };
@@ -137,8 +152,11 @@ function createKhata(savedData) {
         if (updates.limit < bal) {
           return { ok: false, error: 'Limit cannot be lower than the current balance.' };
         }
-        cust.limit = updates.limit;
+        newLimit = updates.limit;
       }
+
+      cust.name = newName;
+      cust.limit = newLimit;
       return { ok: true };
     },
 

@@ -14,15 +14,15 @@
 
   <section class="panel">
     <h2>Add customer</h2>
-    <form id="addCustomerForm">
+    <form id="addCustomerForm" novalidate>
       <div class="row">
         <div>
           <label for="cName">Name</label>
           <input id="cName" type="text" placeholder="e.g. Ahmed" required>
         </div>
         <div>
-          <label for="cPhone">Phone</label>
-          <input id="cPhone" type="text" placeholder="e.g. 0300-1" required>
+          <label for="cPhone">Phone (11 digits, no dashes)</label>
+          <input id="cPhone" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="e.g. 03001234567" required>
         </div>
         <div>
           <label for="cLimit">Limit (whole rupees, &gt; 0)</label>
@@ -37,11 +37,11 @@
 
   <section class="panel">
     <h2>Add udhaar</h2>
-    <form id="addUdhaarForm">
+    <form id="addUdhaarForm" novalidate>
       <div class="row">
         <div>
-          <label for="uPhone">Customer phone</label>
-          <input id="uPhone" type="text" placeholder="e.g. 0300-1" required>
+          <label for="uPhone">Customer phone (11 digits)</label>
+          <input id="uPhone" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="e.g. 03001234567" list="phoneList" required>
         </div>
         <div>
           <label for="uAmount">Amount (whole rupees, &gt; 0)</label>
@@ -60,11 +60,11 @@
 
   <section class="panel">
     <h2>Receive payment</h2>
-    <form id="addPaymentForm">
+    <form id="addPaymentForm" novalidate>
       <div class="row">
         <div>
-          <label for="pPhone">Customer phone</label>
-          <input id="pPhone" type="text" placeholder="e.g. 0300-1" required>
+          <label for="pPhone">Customer phone (11 digits)</label>
+          <input id="pPhone" type="text" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="e.g. 03001234567" list="phoneList" required>
         </div>
         <div>
           <label for="pAmount">Amount (whole rupees, &gt; 0)</label>
@@ -80,6 +80,8 @@
       </div>
     </form>
   </section>
+
+  <datalist id="phoneList"></datalist>
 
   <section class="panel">
     <h2>Customers</h2>
