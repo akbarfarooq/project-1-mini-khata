@@ -2,6 +2,8 @@
 (function () {
   var STORAGE_KEY = 'miniKhataData';
   var khata;
+  var openCards = {};
+  var editingPhone = null;
 
   function showMessage(text, isError) {
     var el = document.getElementById('msg');
@@ -13,6 +15,12 @@
     var el = document.getElementById('msg');
     el.textContent = '';
     el.className = 'msg';
+  }
+
+  function showEditMessage(text, isError) {
+    var el = document.getElementById('editMsg');
+    el.textContent = text;
+    el.className = 'msg ' + (text ? 'show ' : '') + (isError ? 'err' : 'ok');
   }
 
   function loadFromStorage() {
@@ -62,78 +70,6 @@
     }
   }
 
-  function render() {
-    var data = khata.getData();
-    fillPhoneSuggestions(data.customers || []);
-    var container = document.getElementById('cards');
-    container.innerHTML = '';
-
-    if (!data.customers || data.customers.length === 0) {
-      container.innerHTML = '<p class="muted">No customers yet. Add one above.</p>';
-      return;
-    }
-
-    for (var i = 0; i < data.customers.length; i++) {
-      (function (cust) {
-        var card = document.createElement('div');
-        card.className = 'card';
-
-        var balance = khata.getBalance(cust.phone);
-
-        var html = '';
-        html += '<h3>' + escapeHtml(cust.name) + '</h3>';
-        html += '<div class="kv"><b>Phone:</b> ' + escapeHtml(cust.phone) + '</div>';
-        html += '<div class="kv"><b>Limit:</b> Rs ' + cust.limit + '</div>';
-        html += '<div class="kv"><b>Balance:</b> Rs ' + balance + '</div>';
-
-        html += '<div class="history"><h4>History</h4>';
-        if (!cust.transactions || cust.transactions.length === 0) {
-          html += '<p class="small">No history yet.</p>';
-        } else {
-          html += '<ul class="hist-list">';
-          for (var j = 0; j < cust.transactions.length; j++) {
-            html += '<li>' + escapeHtml(formatHistoryItem(cust.transactions[j])) + '</li>';
-          }
-          html += '</ul>';
-        }
-        html += '</div>';
-
-        html += '<div class="edit-box">';
-        html += '<h4>Edit name and limit</h4>';
-        html += '<form class="editForm">';
-        html += '<div class="edit-row">';
-        html += '<div><label>Name</label><input type="text" name="name" value="' + escapeAttr(cust.name) + '" required></div>';
-        html += '<div><label>Limit (whole rupees, &gt; 0)</label><input type="number" step="1" min="1" name="limit" value="' + cust.limit + '" required></div>';
-        html += '<div><button type="submit">Save</button></div>';
-        html += '</div>';
-        html += '<div class="small">Phone cannot be changed.</div>';
-        html += '</form>';
-        html += '</div>';
-
-        card.innerHTML = html;
-
-        // attach edit handler
-        var form = card.querySelector('.editForm');
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          clearMessage();
-          var newName = form.elements['name'].value;
-          var newLimit = Number(form.elements['limit'].value);
-          var res = khata.updateCustomer(cust.phone, { name: newName, limit: newLimit });
-          if (!res.ok) {
-            showMessage(res.error, true);
-            return;
-          }
-          saveToStorage();
-          render();
-          showMessage('Customer updated.', false);
-        });
-
-        container.appendChild(card);
-      })(data.customers[i]);
-    }
-  }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -146,10 +82,143 @@
     return escapeHtml(str).replace(/'/g, '&#39;');
   }
 
+  function render() {
+    var data = khata.getData();
+    fillPhoneSuggestions(data.customers || []);
+    var container = document.getElementById('cards');
+    container.innerHTML = '';
+
+    if (!data.customers || data.customers.length === 0) {
+      container.innerHTML = '<p class="muted">No customers yet. Add one above.</p>';
+      return;
+    }
+
+    // Newest added first: reverse a copy of the saved order.
+    var list = data.customers.slice().reverse();
+
+    for (var i = 0; i < list.length; i++) {
+      (function (cust) {
+        var isOpen = !!openCards[cust.phone];
+        var balance = khata.getBalance(cust.phone);
+        var card = document.createElement('div');
+        card.className = 'card';
+
+        var html = '';
+        html += '<h3>' + escapeHtml(cust.name) + '</h3>';
+        html += '<div class="kv"><b>Phone:</b> ' + escapeHtml(cust.phone) + '</div>';
+        html += '<div class="kv"><b>Balance:</b> Rs ' + balance + '</div>';
+        html += '<button type="button" class="toggleHistory">' +
+          (isOpen ? 'Hide history' : 'Complete history') + '</button>';
+
+        if (isOpen) {
+          html += '<div class="details">';
+          html += '<div class="kv"><b>Limit:</b> Rs ' + cust.limit + '</div>';
+          html += '<div class="history"><h4>History (newest first)</h4>';
+          if (!cust.transactions || cust.transactions.length === 0) {
+            html += '<p class="small">No history yet.</p>';
+          } else {
+            var txs = cust.transactions.slice().reverse();
+            html += '<ul class="hist-list">';
+            for (var j = 0; j < txs.length; j++) {
+              html += '<li>' + escapeHtml(formatHistoryItem(txs[j])) + '</li>';
+            }
+            html += '</ul>';
+          }
+          html += '</div>';
+          html += '<button type="button" class="editBtn">Edit</button>';
+          html += '</div>';
+        }
+
+        card.innerHTML = html;
+
+        card.querySelector('.toggleHistory').addEventListener('click', function () {
+          if (openCards[cust.phone]) {
+            delete openCards[cust.phone];
+          } else {
+            openCards[cust.phone] = true;
+          }
+          render();
+        });
+
+        var editBtn = card.querySelector('.editBtn');
+        if (editBtn) {
+          editBtn.addEventListener('click', function () {
+            openEdit(cust);
+          });
+        }
+
+        container.appendChild(card);
+      })(list[i]);
+    }
+  }
+
+  function openEdit(cust) {
+    editingPhone = cust.phone;
+    document.getElementById('editName').value = cust.name;
+    document.getElementById('editPhoneDisplay').value = cust.phone;
+    document.getElementById('editLimit').value = cust.limit;
+    showEditMessage('', false);
+    document.getElementById('editOverlay').hidden = false;
+    document.getElementById('editName').focus();
+  }
+
+  function closeEdit() {
+    document.getElementById('editOverlay').hidden = true;
+    editingPhone = null;
+    showEditMessage('', false);
+  }
+
+  function activateTab(tabName) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var active = tabs[i].getAttribute('data-tab') === tabName;
+      tabs[i].classList.toggle('active', active);
+      tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    var panels = document.querySelectorAll('.form-panel');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].hidden = panels[j].id !== 'panel-' + tabName;
+    }
+  }
+
   // Init
   wirePhoneInput('cPhone');
   wirePhoneInput('uPhone');
   wirePhoneInput('pPhone');
+
+  var tabs = document.querySelectorAll('.tab');
+  for (var t = 0; t < tabs.length; t++) {
+    (function (tab) {
+      tab.addEventListener('click', function () {
+        activateTab(tab.getAttribute('data-tab'));
+      });
+    })(tabs[t]);
+  }
+
+  document.getElementById('cancelEdit').addEventListener('click', closeEdit);
+  document.getElementById('editOverlay').addEventListener('click', function (e) {
+    if (e.target === this) closeEdit();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.getElementById('editOverlay').hidden) closeEdit();
+  });
+  document.getElementById('editForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showEditMessage('', false);
+    if (!editingPhone) return;
+    var name = document.getElementById('editName').value;
+    var limit = Number(document.getElementById('editLimit').value);
+    var res = khata.updateCustomer(editingPhone, { name: name, limit: limit });
+    if (!res.ok) {
+      showEditMessage(res.error, true);
+      return;
+    }
+    saveToStorage();
+    closeEdit();
+    render();
+    showMessage('Customer updated.', false);
+  });
+
   var saved = loadFromStorage();
   khata = createKhata(saved || undefined);
   render();

@@ -12,7 +12,13 @@
 
   <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
-  <section class="panel">
+  <div class="tabs" role="tablist" aria-label="Khata actions">
+    <button type="button" class="tab active" data-tab="customer" role="tab" aria-selected="true">Add customer</button>
+    <button type="button" class="tab" data-tab="udhaar" role="tab" aria-selected="false">Add udhaar</button>
+    <button type="button" class="tab" data-tab="payment" role="tab" aria-selected="false">Receive payment</button>
+  </div>
+
+  <section id="panel-customer" class="panel form-panel">
     <h2>Add customer</h2>
     <form id="addCustomerForm" novalidate>
       <div class="row">
@@ -35,7 +41,7 @@
     </form>
   </section>
 
-  <section class="panel">
+  <section id="panel-udhaar" class="panel form-panel" hidden>
     <h2>Add udhaar</h2>
     <form id="addUdhaarForm" novalidate>
       <div class="row">
@@ -58,7 +64,7 @@
     </form>
   </section>
 
-  <section class="panel">
+  <section id="panel-payment" class="panel form-panel" hidden>
     <h2>Receive payment</h2>
     <form id="addPaymentForm" novalidate>
       <div class="row">
@@ -85,9 +91,34 @@
 
   <section class="panel">
     <h2>Customers</h2>
-    <p class="small">Customers are shown as cards. Phone cannot be changed.</p>
+    <p class="small">Newest customer first. Click "Complete history" to see the limit, history, and Edit.</p>
     <div id="cards" class="cards"></div>
   </section>
+
+  <div id="editOverlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <h2 id="editTitle">Edit customer</h2>
+      <div id="editMsg" class="msg" role="status" aria-live="polite"></div>
+      <form id="editForm" novalidate>
+        <div class="field">
+          <label for="editName">Name</label>
+          <input id="editName" type="text" required>
+        </div>
+        <div class="field">
+          <label for="editPhoneDisplay">Phone (cannot be changed)</label>
+          <input id="editPhoneDisplay" type="text" readonly>
+        </div>
+        <div class="field">
+          <label for="editLimit">Limit (whole rupees, &gt; 0)</label>
+          <input id="editLimit" type="number" step="1" min="1" required>
+        </div>
+        <div class="modal-actions">
+          <button type="submit">Save</button>
+          <button type="button" id="cancelEdit">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="logic.js"></script>
   <script src="ui.js"></script>

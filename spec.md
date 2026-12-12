@@ -7,9 +7,12 @@ Mini Khata replaces a paper khata for a small shop in Karachi. It shows who owes
 - Add a customer with name, phone, and udhaar limit. The phone must be exactly 11 digits (no dashes or spaces).
 - Add udhaar (credit) for a customer.
 - Receive a payment from a customer.
-- Show every customer as a card with name, phone, limit, and current balance.
-- Show each customer's history (udhaar and payments with amount and date) inside the card.
-- Edit a customer's name and udhaar limit (phone cannot be changed).
+- Show the three actions as three tabs at the top: **Add customer**, **Add udhaar**, **Receive payment**. Only the selected form is visible; Add customer is selected by default.
+- Show every customer as a card below the tabs, newest added first.
+- A closed customer card shows only **name, phone, and balance**.
+- Each card has a **Complete history** toggle. Clicking it opens/closes the card; more than one card may be open.
+- An open card shows the **limit**, the full history (newest first), and an **Edit** button.
+- The Edit button opens a popup box with **name and limit** fields. Phone is shown but cannot be changed. The popup has **Save** and **Cancel**.
 - Save data in the browser so it survives refresh (R7).
 
 ## Rules
@@ -36,6 +39,11 @@ Mini Khata replaces a paper khata for a small shop in Karachi. It shows who owes
 - Saved data missing or unreadable: start with an empty khata, do not crash, and show a clear message if needed.
 - Editing phone: not offered (phone is permanent).
 - History is display-only; entries cannot be edited or deleted.
+- Switching tabs must not clear any typed values in the other forms.
+- Cancel in the Edit popup or clicking outside it closes the popup without changes.
+- Saving the Edit popup with invalid values shows a clear message and keeps the popup open with no changes.
+- Closed customer card must not show the limit or history.
+- History inside an open card is newest first; customer cards are newest added first.
 
 ## Not included
 - Login, online payment, SMS.
@@ -45,6 +53,7 @@ Mini Khata replaces a paper khata for a small shop in Karachi. It shows who owes
 - Any server/database; only browser localStorage.
 
 ## Change log
-- Version 1: first version
-- Version 2: added editable name/limit, phone permanence, per-customer history, card UI, date validation, safe duplicate message, persisted history, and the proposed localStorage key/data shape.
+- Version 1: first version.
+- Version 2: added editable name/limit, phone permanence, per-customer history, card UI, date validation, safe duplicate message, persisted history, and the localStorage key/data shape.
 - Version 3: phone must be exactly 11 digits with no dashes/spaces; customer lookup by phone for udhaar/payment; "Customer not found." message.
+- Version 4: tabs for the three forms; customers newest first; closed cards show only name/phone/balance; Complete history opens limit + newest-first history + Edit; Edit popup for name/limit with Save/Cancel.
