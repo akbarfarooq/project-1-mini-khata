@@ -4,19 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mini Khata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Mini Khata</h1>
-  <p class="muted">Simple khata for a small shop. Data stays in this browser.</p>
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">MK</span>
+        <div>
+          <h1>Mini Khata</h1>
+          <p class="muted">Shop account book</p>
+        </div>
+      </div>
+      <p class="local-record"><span aria-hidden="true"></span> Saved in this browser</p>
+    </header>
 
-  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
-  <div class="tabs" role="tablist" aria-label="Khata actions">
-    <button type="button" class="tab active" data-tab="customer" role="tab" aria-selected="true">Add customer</button>
-    <button type="button" class="tab" data-tab="udhaar" role="tab" aria-selected="false">Add udhaar</button>
-    <button type="button" class="tab" data-tab="payment" role="tab" aria-selected="false">Receive payment</button>
-  </div>
+    <div class="tabs" role="tablist" aria-label="Khata actions">
+      <button type="button" class="tab active" data-tab="customer" role="tab" aria-selected="true">Add customer</button>
+      <button type="button" class="tab" data-tab="udhaar" role="tab" aria-selected="false">Add udhaar</button>
+      <button type="button" class="tab" data-tab="payment" role="tab" aria-selected="false">Receive payment</button>
+    </div>
 
   <section id="panel-customer" class="panel form-panel">
     <h2>Add customer</h2>
@@ -94,6 +107,7 @@
     <p class="small">Newest customer first. Click a customer card to see the limit, history, and Edit.</p>
     <div id="cards" class="cards"></div>
   </section>
+  </main>
 
   <div id="editOverlay" class="overlay" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">

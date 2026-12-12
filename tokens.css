@@ -1,0 +1,48 @@
+:root {
+  --color-paper: oklch(97% 0.012 92);
+  --color-paper-raised: oklch(99% 0.008 92);
+  --color-paper-muted: oklch(94% 0.018 92);
+  --color-ink: oklch(27% 0.018 92);
+  --color-ink-muted: oklch(48% 0.018 92);
+  --color-accent: oklch(52% 0.17 28);
+  --color-accent-strong: oklch(44% 0.16 28);
+  --color-rule: oklch(78% 0.018 92);
+  --color-rule-strong: oklch(62% 0.018 92);
+  --color-success-bg: oklch(94% 0.04 150);
+  --color-success-border: oklch(78% 0.08 150);
+  --color-error-bg: oklch(94% 0.04 28);
+  --color-error-border: oklch(78% 0.11 28);
+  --color-focus: oklch(48% 0.16 248);
+  --color-overlay: oklch(24% 0.018 92 / 52%);
+
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.953rem;
+  --text-2xl: 2.441rem;
+  --text-display: clamp(2.25rem, 5vw, 3.815rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+
+  --rule-hair: 1px;
+  --rule-strong: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
