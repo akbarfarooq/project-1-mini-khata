@@ -8,9 +8,10 @@ Mini Khata replaces a paper khata for a small shop in Karachi. It shows who owes
 - Add udhaar (credit) for a customer.
 - Receive a payment from a customer.
 - Show the three actions as three tabs at the top: **Add customer**, **Add udhaar**, **Receive payment**. Only the selected form is visible; Add customer is selected by default.
-- Show every customer as a card below the tabs, newest added first.
-- A closed customer card shows only **name, phone, and balance**.
-- Each card has a **Complete history** toggle. Clicking it opens/closes the card; more than one card may be open.
+- Inside each form, the input fields are stacked vertically (label above its input, one field per row), not placed side by side.
+- Show every customer as a card below the tabs, newest added first. Cards are stacked vertically, one per row.
+- A closed customer card shows only **name, phone, and balance**, all on one horizontal line.
+- There is no separate history button. Clicking a card opens/closes its complete history; more than one card may be open.
 - An open card shows the **limit**, the full history (newest first), and an **Edit** button.
 - The Edit button opens a popup box with **name and limit** fields. Phone is shown but cannot be changed. The popup has **Save** and **Cancel**.
 - Save data in the browser so it survives refresh (R7).
@@ -57,3 +58,6 @@ Mini Khata replaces a paper khata for a small shop in Karachi. It shows who owes
 - Version 2: added editable name/limit, phone permanence, per-customer history, card UI, date validation, safe duplicate message, persisted history, and the localStorage key/data shape.
 - Version 3: phone must be exactly 11 digits with no dashes/spaces; customer lookup by phone for udhaar/payment; "Customer not found." message.
 - Version 4: tabs for the three forms; customers newest first; closed cards show only name/phone/balance; Complete history opens limit + newest-first history + Edit; Edit popup for name/limit with Save/Cancel.
+- Version 5: form inputs stacked vertically in each tab; tabs remain horizontal. No business rules changed.
+- Version 6: closed customer cards show name/phone/balance on one horizontal line; the "Complete history" button is removed and clicking the card toggles its history. No business rules changed.
+- Version 7: customer cards are stacked vertically, one per row. No business rules changed.

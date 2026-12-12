@@ -3,11 +3,12 @@
 ## Files
 - `index.html` — the page. Contains the tab buttons, the three form panels, the customer card list container, and the Edit popup container. Loads `logic.js` and then `ui.js` with normal script tags.
 - `index.html` layout details:
-  - Three tabs: **Add customer**, **Add udhaar**, **Receive payment**. Add customer is active by default.
+  - Three tabs: **Add customer**, **Add udhaar**, **Receive payment**. Add customer is active by default. The tabs stay horizontal.
   - Only the active form panel is visible; the other two are hidden.
-  - Customer cards appear below the tabs, newest added first.
-  - A closed card shows only name, phone, and balance.
-  - A `Complete history` button toggles the card open/closed. Multiple cards may be open.
+  - Inside each form panel, fields are stacked vertically (one label + input per row) using the `.row` container.
+  - Customer cards appear below the tabs, newest added first. Cards are stacked vertically, one per row (`.cards` uses `flex-direction:column`).
+  - A closed card shows only name, phone, and balance, on one horizontal line.
+  - There is no `Complete history` button. Clicking the card itself toggles it open/closed. Multiple cards may be open.
   - An open card shows limit, full history (newest first), and an Edit button.
   - The Edit button opens a popup box with name and limit inputs, phone shown read-only, and Save/Cancel buttons.
 - `logic.js` — rules only; no page access and no localStorage. Holds customers/transactions and validation.
@@ -59,7 +60,7 @@
 - Test lookup: add udhaar/payment with an unknown 11-digit phone and confirm "Customer not found." with no change.
 - Test privacy wording by adding a duplicate customer and checking the message does not say "phone number already exists" and does not show other customers' data.
 - Test tabs: Add customer is active first; clicking each tab shows only that form; typed values in other forms are not cleared.
-- Test customer cards: newest added first; closed card hides limit/history; Complete history opens limit + history + Edit; clicking again closes it.
+- Test customer cards: newest added first; closed card shows name/phone/balance on one line and hides limit/history; clicking the card opens limit + history + Edit; clicking again closes it; clicking Edit does not toggle the card.
 - Test history order: latest udhaar/payment appears first in an open card.
 - Test Edit popup: opens from Edit; phone is read-only; Cancel/outside click closes with no change; Save updates name/limit; invalid limit (below balance, zero, non-whole) shows a clear message and changes nothing.
 - Test R7 by adding data, refreshing, and checking cards, balances, and history are still there.

@@ -101,14 +101,17 @@
         var isOpen = !!openCards[cust.phone];
         var balance = khata.getBalance(cust.phone);
         var card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card' + (isOpen ? ' open' : '');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
         var html = '';
-        html += '<h3>' + escapeHtml(cust.name) + '</h3>';
-        html += '<div class="kv"><b>Phone:</b> ' + escapeHtml(cust.phone) + '</div>';
-        html += '<div class="kv"><b>Balance:</b> Rs ' + balance + '</div>';
-        html += '<button type="button" class="toggleHistory">' +
-          (isOpen ? 'Hide history' : 'Complete history') + '</button>';
+        html += '<div class="card-summary">';
+        html += '<span><b>Name:</b> ' + escapeHtml(cust.name) + '</span>';
+        html += '<span><b>Phone:</b> ' + escapeHtml(cust.phone) + '</span>';
+        html += '<span><b>Balance:</b> Rs ' + balance + '</span>';
+        html += '</div>';
 
         if (isOpen) {
           html += '<div class="details">';
@@ -131,18 +134,31 @@
 
         card.innerHTML = html;
 
-        card.querySelector('.toggleHistory').addEventListener('click', function () {
+        function toggleCard() {
           if (openCards[cust.phone]) {
             delete openCards[cust.phone];
           } else {
             openCards[cust.phone] = true;
           }
           render();
+        }
+
+        card.addEventListener('click', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.editBtn')) return;
+          toggleCard();
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
         });
 
         var editBtn = card.querySelector('.editBtn');
         if (editBtn) {
-          editBtn.addEventListener('click', function () {
+          editBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
             openEdit(cust);
           });
         }
